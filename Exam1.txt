@@ -1,0 +1,79 @@
+
+https://www.gnu.org/software/coreutils/chmod
+
+
+Answers: 
+--------------------------------------------------------------
+Section A:
+1. ls
+2. ls -la
+3. mkdir -p robot_ws/src/navigation robot_ws/src/localization robot_ws/config robot_ws/logs
+
+4. touch main.cpp config.yaml README.md
+5. copy robot_ws backup
+6. rename config.yaml robot_config.yaml
+7. sudo tail -n 20 /var/log/syslog
+It needs admin permissions.
+8. command -v python3
+my output: /usr/bin/python3 (which is logical because bin has binaries)
+9. cd / : transports the user to the system files hierarchy 
+cd ~ : goes to the standard files 
+cd .. : goes back 1 directory 
+cd - : alternates between the child and parent directory
+10. chmod --help
+----------------------------------------------------------------
+Section B:
+11.find ~ -type f -name "*.cpp"
+
+12. grep -ril --include="*.log" "ERROR" /path/to/directory
+r: recursive, i: ignoring case, l: the filenames that contain a match.
+
+13. grep -c "WARNING" robot.log
+
+14. > :  makes robot.log "Robot started" and deleting everything else.
+>> : adds "Robot started" to robot.log without deleting everything.
+
+15. python3 navigation.py > output.log 2> errors.log
+0 = stdin, 1 = stdout, 2 = stderr. Plain > is just shorthand for 1>.
+
+18. available disk space: df -h
+total size of robot_class: du -sh robot_ws
+19.
+compress: tar -czvf robot_backup.tar.gz robot_ws
+extract: tar -xzvf robot_backup.tar.gz
+20.
+Symbol	Purpose
+|	pipe: output of first command becomes input for 2nd: ls | grep txt
+&&	executes the second command only if the first one succeeded: ex: mkdir dd && cd dd 
+||	executes the second command even if the first one failed: echo hi || echo eve
+&	runs the command in the background so you can move to the next command without waiting: 
+*	the system understands it as any filename, as in Q12. grep -ril --include="*.log"
+$       variable expansion/substitution: echo $((3*4))
+echo $(date)
+-----------------------------------------------------------------
+Section C: 
+21. find ~ -type f -size +500M 2>/dev/null
+the extra 2>/dev/null : sends the errors (because we are taking from stderr) to the null
+22. 
+-----------------------------------------------------------------
+Section D:
+32. Numeric permission	Symbolic permission
+755	rwxr-xr-x
+644	rw-r--r--
+700	rwx------
+640	rw-r-----
+770	rwxrwx---
+640	rw-r-----
+555	r-xr-xr-x
+600	rw-------
+
+33. 
+chmod rwxr-xr--
+chmod 754
+-----------------------------------------------------------------
+What are the questions that could be summarized or are familiar using GUI: 
+Section 1: Everything except Q7-10
+
+ 
+
+
