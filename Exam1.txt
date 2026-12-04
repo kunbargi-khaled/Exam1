@@ -170,15 +170,55 @@ c. Because new files are never created executable — the base mode is 666, deli
 d. umask 077 → files created 600 (rw-------), directories 700 (rwx------): only the owner can access.
 
 39. 
-SUID	4000	Executable runs with the file owner's privileges instead of the invoker's
-SGID	2000	On executables: runs with the group's privileges. On directories: new files inside inherit the directory's group (not the creator's primary group)
-Sticky bit	1000	On directories: only the file's owner (or dir owner/root) can delete/rename it, regardless of directory write permission
+SUID (Set User ID) 4000	   Executable runs with the file owner's privileges instead of the invoker's
+SGID (Set Group ID) 2000   On executables: runs with the group's privileges. On directories: new files inside inherit the directory's group
+Sticky bit	1000	On directories: only the file's owner can delete/rename it, regardless of directory write permission
+Why does /tmp normally have the sticky bit enabled? /tmp means temporary files, users should not be allowed to edit a file inside that directory that belongs
+to another program for example (only user-owned files)
 
 40.
-
+# 1. Create the group and add all three users
+sudo groupadd robotics
+sudo usermod -aG robotics ahmed
+sudo usermod -aG robotics omar
+sudo usermod -aG robotics sara
+# 2. Create the shared directory, owned by the group
+sudo mkdir -p /opt/robot_project
+sudo chown :robotics /opt/robot_project
+# 3. SGID (the '2' in 2770) 
+sudo chmod 2770 /opt/robot_project
+Why? So that the new files created inherit the directory's priviliges, and files have group's priviliges. 
 -----------------------------------------------------------------
-What are the questions that could be summarized or are familiar using GUI: 
-Section 1: Everything except Q7-10
+Section E: 
+41. 
+git add FILE #working directory
+git commit -m "Message" #Staging area
+git push DIR #So after certain commits, we can send the local repository to the remote repo
+git pull / git fetch (gets the remote repo to the local repo)
+
+42. 
+cd ~/robot_ws                              # go to the project
+git init                                   # a) initialize repository (.git/ created)
+git config user.name "Ahmed"               # b) username
+git config user.email "ahmed@example.com"  #    
+git add .                                  # c) stage all files (they will be included in the next commit)
+git commit -m "Initial commit"             # d) first commit
+git branch -M main                         # e) rename current branch to main (-M = force move)
+git remote add origin https://github.com/kunbargi-khaled/robot_ws.git   # f) connect remote
+git push -u origin main                    # g) push + set upstream tracking (-u = --set-upstream)
+
+43. 
+git switch -c feature/localization    # create + switch to new branch
+# ...edit files...
+git add .
+git commit -m "Add localization module"
+git push -u origin feature/localization   # push feature branch to GitHub
+
+git switch main                       # back to main
+git merge feature/localization        # merge feature into main (locally)
+git push origin main                  # publish the merge
+git branch -d feature/localization    # delete local feature branch
+-----------------------------------------------------------------
 
  
 
