@@ -1,17 +1,12 @@
-
-https://www.gnu.org/software/coreutils/chmod
-
-
 Answers: 
 --------------------------------------------------------------
 Section A:
 1. ls
 2. ls -la
 3. mkdir -p robot_ws/src/navigation robot_ws/src/localization robot_ws/config robot_ws/logs
-
 4. touch main.cpp config.yaml README.md
-5. copy robot_ws backup
-6. rename config.yaml robot_config.yaml
+5. cp -r robot_ws backup
+6. mv config.yaml robot_config.yaml
 7. sudo tail -n 20 /var/log/syslog
 It needs admin permissions.
 8. command -v python3
@@ -24,7 +19,7 @@ cd - : alternates between the child and parent directory
 ----------------------------------------------------------------
 Section B:
 11.find ~ -type f -name "*.cpp"
-
+-type f filters for files, what if there was a directory called: .cpp
 12. grep -ril --include="*.log" "ERROR" /path/to/directory
 r: recursive, i: ignoring case, l: the filenames that contain a match.
 
@@ -38,9 +33,16 @@ r: recursive, i: ignoring case, l: the filenames that contain a match.
 
 18. available disk space: df -h
 total size of robot_class: du -sh robot_ws
+
 19.
 compress: tar -czvf robot_backup.tar.gz robot_ws
 extract: tar -xzvf robot_backup.tar.gz
+c: create
+z: compress with gzip (.gz)
+v: verbose 
+f: filename (the next parameter)
+x: extract
+
 20.
 Symbol	Purpose
 |	pipe: output of first command becomes input for 2nd: ls | grep txt
@@ -54,10 +56,67 @@ echo $(date)
 Section C: 
 21. find ~ -type f -size +500M 2>/dev/null
 the extra 2>/dev/null : sends the errors (because we are taking from stderr) to the null
-22. 
+22. awk -F',' '$2 == "active" && $3 > 70 {print $1}' robots.txt
+why does this work?
+awk -F'separator' '(logic1 || logic2) && logic3 {action1; action2}'
+
+25. The hard link will still work unlike the symbolic. symbolic link = shortcut
+Hard link just means filename, it doesn't contain the data inside the file, it just points to the inode.
+Symbolic link is another name for the shortcut, in our example it stores: symlink.txt: /original.txt 
+ln -s FILE LINK
+Example: ln -s my_file.txt my_link.txt
+To check if the symlink was created:
+ls -l my_link.txt
+
+26. skipped. 
+local IP address of who? 
+What's a routing table?
+What are the listening TCP/UDP ports?
+
+27. find ~/robot_ws/logs -type f -name "*.log" -mtime +7
+find ~/robot_ws/logs -type f -name "*.log" -mtime +7 -delete
+
+28. 
+top                                  # live CPU/RAM per process (press q to quit)
+ps aux --sort=-%cpu                  # CPU consumption per process
+ps aux --sort=-%mem                  # RAM consumption per process
+free -h                              # available memory
+nvidia-smi                           # GPU utilization (NVIDIA)
+df -h                                # disk usage/free
+ps aux --sort=-%mem | head -n 6      # top five memory-consuming processes (+header)
+
+29.
+#!/bin/bash
+if [ -d "robot_ws" ]; then
+    tar -czf "robot_ws_backup_$(date +%Y-%m-%d).tar.gz" robot_ws
+    echo "Backup created."
+else
+    echo "Error: robot_ws does not exist in $(pwd)" >&2
+    exit 1
+fi
+To run it: chmod +x 
+
+30. ps aux | sort -nrk 4 | head -n 5
+The columns: USER ProcessID %CPU %MEM
+a: all users, u: user-oriented format, x: excludes processes with terminal
+-n: numerical, r: reverse, -k 4: use column 4
 -----------------------------------------------------------------
 Section D:
-32. Numeric permission	Symbolic permission
+31.
+Owner: 
+rwx, value=7
+Group:
+r-x, value=5
+Others:
+---, value=0
+
+a. Permissions: r: read, w: write, x: execute
+b. No, because value(group)=5 => w=0
+c. No, because value(others)=0
+d. 750
+
+32. 
+Numeric	Symbolic 
 755	rwxr-xr-x
 644	rw-r--r--
 700	rwx------
@@ -67,13 +126,59 @@ Section D:
 555	r-xr-xr-x
 600	rw-------
 
-33. 
-chmod rwxr-xr--
-chmod 754
+33.
+Numerical: chmod 754 controller.py
+Symbolic: chmod u=rwx,g=rx,o=r controller.py
+
+34.
+a. chmod u+x file.py
+b. chmod o-r file.py
+c. chmod g+w file.py
+d. 760
+
+35.
+sudo chown developer robot_ws                 # a) owner → developer
+sudo chgrp robotics robot_ws                  # b) group → robotics
+sudo chown -R developer:robotics robot_ws     # c) recursive: owner and group in one go
+sudo usermod -aG robotics developer          # d) -a = append (keep other groups), -G modifies group list
+usermod -aG GROUP USER
+groups developer                              # e) verify
+
+36. 
+*Permission* | *File*                                      | *Directory*
+read         | access file contents                        | can only read and display the directory name and its contents
+write        | modify file contents, rename, delete        | delete, create, rename
+execute      | run as a program (like a shell file)        | enter (cd), maybe also find files inside that directory
+
+37.
+chmod -R 755 robot_ws
+The above command won't work because it changes the permissions for all files/directories regardless of type.
+Answer:
+find robot_ws -type d                -exec chmod 755 {} +
+find robot_ws -type f -name "*.sh"   -exec chmod 755 {} +
+find robot_ws -type f ! -name "*.sh" -exec chmod 644 {} +
+
+The order is necessary, what if certain directories don't have x permission? Then we can't access their contents.
+! is a logical NOT
+
+38.
+umask 027 masks bits out of the default creation modes: file default 666, directory default 777.
+
+a. test.txt: 666 & ~027 = 640 (rw-r-----)
+b. test_dir: 777 & ~027 = 750 (rwxr-x---)
+c. Because new files are never created executable — the base mode is 666, deliberately lacking any x bit. Directories need x to be usable, so their base is 777. Same umask, different bases → different results.
+d. umask 077 → files created 600 (rw-------), directories 700 (rwx------): only the owner can access.
+
+39. 
+SUID	4000	Executable runs with the file owner's privileges instead of the invoker's
+SGID	2000	On executables: runs with the group's privileges. On directories: new files inside inherit the directory's group (not the creator's primary group)
+Sticky bit	1000	On directories: only the file's owner (or dir owner/root) can delete/rename it, regardless of directory write permission
+
+40.
+
 -----------------------------------------------------------------
 What are the questions that could be summarized or are familiar using GUI: 
 Section 1: Everything except Q7-10
 
  
-
 
